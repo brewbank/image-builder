@@ -10,7 +10,7 @@ jobs:
     name: Gradle Build Image Builder
     uses: ./.github/workflows/common/container-image.yml
     with:
-      registry: ${{ var.REGISTRY_HOST }}
+      registry: ${{ vars.REGISTRY_HOST }}
       image-name: brewbank/gradle-build
       image-tag: "25"
       dockerfile: Dockerfile_gradle
@@ -22,7 +22,7 @@ jobs:
     name: Maven Build Image Builder
     uses: ./.github/workflows/common/container-image.yml
     with:
-      registry: ${{ var.REGISTRY_HOST }}
+      registry: ${{ vars.REGISTRY_HOST }}
       image-name: brewbank/maven-build
       image-tag: "25"
       dockerfile: Dockerfile_maven
