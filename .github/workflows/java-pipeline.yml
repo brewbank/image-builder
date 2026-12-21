@@ -8,7 +8,7 @@ on:
 jobs:
   gradle-build:
     name: Gradle Build Image Builder
-    uses: ./.github/workflows/common/container-image.yml
+    uses: .github/workflows/common/container-image.yml
     with:
       registry: ${{ vars.REGISTRY_HOST }}
       image-name: brewbank/gradle-build
@@ -20,7 +20,7 @@ jobs:
 
   maven-build:
     name: Maven Build Image Builder
-    uses: ./.github/workflows/common/container-image.yml
+    uses: .github/workflows/common/container-image.yml
     with:
       registry: ${{ vars.REGISTRY_HOST }}
       image-name: brewbank/maven-build
