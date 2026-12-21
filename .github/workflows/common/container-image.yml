@@ -1,0 +1,98 @@
+# Reusable workflow: builds and publishes a Docker image.
+#
+# Expected flow:
+#   checkout -> registry login -> build -> publish
+#
+# This workflow is intentionally independent of the Java build workflow.
+# It builds from a Dockerfile and build context in the caller repository.
+
+name: Container Image Pipeline
+
+on:
+  workflow_call:
+    inputs:
+      registry:
+        description: Container registry hostname.
+        required: true
+        type: string
+
+      image-name:
+        description: Image name, including organization or namespace.
+        required: true
+        type: string
+
+      image-tag:
+        description: Image tag to publish.
+        required: false
+        type: string
+        default: latest
+
+      dockerfile:
+        description: Dockerfile used to build the image.
+        required: true
+        type: string
+
+    secrets:
+      REGISTRY_USER:
+        required: true
+      REGISTRY_TOKEN:
+        required: true
+
+jobs:
+  build-image:
+    name: Build and Publish Container Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Prepare image metadata
+        id: meta
+        shell: bash
+        run: echo "sha_tag=sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Docker Build
+        uses: docker/setup-buildx-action@v4
+        with:
+          driver: docker-container
+          cleanup: true
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ inputs.registry }}
+          username: ${{ secrets.REGISTRY_USER }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+          REGISTRY: ${{ inputs.registry }}
+          IMAGE_NAME: ${{ inputs.image-name }}
+          IMAGE_TAG: ${{ inputs.image-tag }}
+          CACHE_TAG: buildcache
+        with:
+          context: .
+          file: ./${{ inputs.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          pull: false
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.sha_tag }}
+          cache-from: |
+            type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.CACHE_TAG }}
+          cache-to: |
+            type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.CACHE_TAG }},mode=max
+          provenance: false
+
+      - name: Report published image
+        run: |
+          echo "Image published successfully."
+          echo "Image: $REGISTRY/$IMAGE_NAME"
+          echo "Digest: ${{ steps.build.outputs.digest }}"
+          echo "Commit: $GITHUB_SHA"

@@ -1,0 +1,31 @@
+name: Shared Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  gradle-build:
+    name: Gradle Build Image Builder
+    uses: ./.github/workflows/common/container-image.yml
+    with:
+      registry: ${{ var.REGISTRY_HOST }}
+      image-name: brewbank/gradle-build
+      image-tag: "25"
+      dockerfile: Dockerfile_gradle
+    secrets:
+      REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+
+  maven-build:
+    name: Maven Build Image Builder
+    uses: ./.github/workflows/common/container-image.yml
+    with:
+      registry: ${{ var.REGISTRY_HOST }}
+      image-name: brewbank/maven-build
+      image-tag: "25"
+      dockerfile: Dockerfile_maven
+    secrets:
+      REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
