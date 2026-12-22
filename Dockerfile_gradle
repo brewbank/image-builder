@@ -1,30 +1,19 @@
 FROM gradle:9-jdk25-noble
 
-LABEL org.opencontainers.image.title="Github Gradle CI"
-LABEL org.opencontainers.image.description="Preconfigured Gradle and Java CI image for Github Actions"
-LABEL org.opencontainers.image.vendor="Ajay Adithan"
-
-USER root
-
-COPY scripts/install-common-tools.sh /usr/local/bin/install-common-tools
-
-RUN sh /usr/local/bin/install-common-tools && \
-    rm /usr/local/bin/install-common-tools && \
-    mkdir -p /workspace && \
-    chown gradle:gradle /workspace
+LABEL org.opencontainers.image.title="GitHub Gradle CI"
+      org.opencontainers.image.description="Preconfigured Gradle and Java CI image for GitHub Actions"
+      org.opencontainers.image.vendor="Brew Bank"
 
 COPY --from=node:24-bookworm-slim /usr/local/ /usr/local/
 
-ENV JAVA_HOME=/opt/java/openjdk \
-    GRADLE_USER_HOME=/home/gradle/.gradle \
-    PATH="/opt/java/openjdk/bin:/usr/local/bin:${PATH}"
+COPY scripts/install-common-tools.sh /tmp/install-common-tools.sh
 
-RUN java -version && \
+RUN sh /tmp/install-common-tools.sh && \
+    rm /tmp/install-common-tools.sh && \
+    java -version && \
     gradle --version && \
     node --version && \
     npm --version && \
     git --version
-
-USER gradle
 
 WORKDIR /workspace

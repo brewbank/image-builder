@@ -1,32 +1,19 @@
 FROM maven:3.9-eclipse-temurin-25-noble
 
-LABEL org.opencontainers.image.title="Github Maven CI"
-LABEL org.opencontainers.image.description="Preconfigured Maven and Java CI image for Gihub Actions"
-LABEL org.opencontainers.image.vendor="Ajay Adithan"
-
-USER root
-
-COPY scripts/install-common-tools.sh /usr/local/bin/install-common-tools
-
-RUN sh /usr/local/bin/install-common-tools && \
-    rm /usr/local/bin/install-common-tools && \
-    groupadd --system maven && \
-    useradd --system --gid maven --create-home --home-dir /home/maven --shell /bin/bash maven && \
-    mkdir -p /workspace /home/maven/.m2 && \
-    chown maven:maven /workspace /home/maven/.m2
+LABEL org.opencontainers.image.title="GitHub Maven CI"
+      org.opencontainers.image.description="Preconfigured Maven and Java CI image for GitHub Actions"
+      org.opencontainers.image.vendor="Brew Bank"
 
 COPY --from=node:24-bookworm-slim /usr/local/ /usr/local/
 
-ENV JAVA_HOME=/opt/java/openjdk \
-    MAVEN_CONFIG=/home/maven/.m2 \
-    PATH="/opt/java/openjdk/bin:/usr/local/bin:${PATH}"
+COPY scripts/install-common-tools.sh /tmp/install-common-tools.sh
 
-RUN java -version && \
+RUN sh /tmp/install-common-tools.sh && \
+    rm /tmp/install-common-tools.sh && \
+    java -version && \
     mvn --version && \
     node --version && \
     npm --version && \
     git --version
-
-USER maven
 
 WORKDIR /workspace
