@@ -1,8 +1,8 @@
 FROM maven:3.9-eclipse-temurin-25-noble
 
 LABEL org.opencontainers.image.title="GitHub Maven CI"
-      org.opencontainers.image.description="Preconfigured Maven and Java CI image for GitHub Actions"
-      org.opencontainers.image.vendor="Brew Bank"
+LABEL org.opencontainers.image.description="Preconfigured Maven and Java CI image for GitHub Actions"
+LABEL org.opencontainers.image.vendor="Brew Bank"
 
 COPY --from=node:24-bookworm-slim /usr/local/ /usr/local/
 

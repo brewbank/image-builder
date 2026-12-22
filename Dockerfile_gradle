@@ -1,8 +1,8 @@
 FROM gradle:9-jdk25-noble
 
 LABEL org.opencontainers.image.title="GitHub Gradle CI"
-      org.opencontainers.image.description="Preconfigured Gradle and Java CI image for GitHub Actions"
-      org.opencontainers.image.vendor="Brew Bank"
+LABEL org.opencontainers.image.description="Preconfigured Gradle and Java CI image for GitHub Actions"
+LABEL org.opencontainers.image.vendor="Brew Bank"
 
 COPY --from=node:24-bookworm-slim /usr/local/ /usr/local/
 
